@@ -1,0 +1,7 @@
+# Taller 2
+
+El objetivo del taller es utilizar el teorema de transformación y el algoritmo aceptación rechazo para simular una variable aleatoria $t$ multivariada.
+
+1. Simulando solo $U[0,1]$, cree un código para simular una distribución de Laplace. Verifique experimentalmente que la distribución obtenida es una Laplace.
+
+2. Con el método de aceptación rechazo

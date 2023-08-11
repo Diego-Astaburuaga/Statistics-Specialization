@@ -1,0 +1,65 @@
+---
+title: "Scripts and notes from Stochasctic Simulation"
+author:
+- name: Diego Astaburuaga
+---
+
+# Notes for Stochastic Simulation
+
+This is a text in the archive type "Rmd". To introduce how to create code lines and their input, let create 10 obs from an unif[0,1] distribution:
+
+```{r eval=TRUE}
+u <- runif(10)
+```
+
+In base to using the **unif[0,1] distribution**, we can **simulate other simulations** by method as the inverse of the distribution function, the transformation theorem or accept-reject method.
+
+```{r eval=TRUE}
+# binomial
+
+rbin <- function(n=1, p=1/2){
+  sim <- runif(n)
+  sim <- ifelse(sim<=p, 1, 0)
+  return(sim)
+}
+
+bin <- rbin(1000, 0.3)
+mean(bin)
+```
+
+To save the seed of the simulation, in certain cases we will use
+
+```{r eval=TRUE}
+# save seed
+
+seed <- .Random.seed
+```
+
+Now consider the $exp(\lambda)$ distribution given by the density function: $$F(x)=1-e^{-\lambda x}$$ where the inverse is $$F^{-1}(u)=-\frac{\log(1-u)}{\lambda}$$ if $u\sim unif[0,1]$, then $F^{-1}(u)\sim exp(\lambda)$. With that, there are some forms to check if the distribution is correct.
+
+```{r eval=TRUE}
+# exp
+
+rexp <- function(n=1, lambda=1){
+  sim <- runif(n)
+  sim <- -log(sim)/lambda
+  return(sim)
+}
+```
+
+```{r eval=TRUE}
+# with the moments
+
+lambda <- 3
+sim_exp <- rexp(1000, lambda)
+mean(sim_exp) # 1/lambda
+```
+
+```{r eval=TRUE}
+# Using the empiric CDF, histogram, etc
+
+lambda <- 3
+sim_exp <- rexp(1000, lambda)
+plot(ecdf(sim_exp))
+hist(sim_exp)
+```

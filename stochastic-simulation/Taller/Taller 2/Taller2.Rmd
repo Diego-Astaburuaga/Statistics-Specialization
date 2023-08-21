@@ -1,7 +1,213 @@
+---
+---
+---
+
 # Taller 2
 
 El objetivo del taller es utilizar el teorema de transformación y el algoritmo aceptación rechazo para simular una variable aleatoria $t$ multivariada.
 
-1. Simulando solo $U[0,1]$, cree un código para simular una distribución de Laplace. Verifique experimentalmente que la distribución obtenida es una Laplace.
+1.  Simulando solo $U[0,1]$, cree un código para simular una distribución de Laplace. Verifique experimentalmente que la distribución obtenida es una Laplace.
 
-2. Con el método de aceptación rechazo
+```{r eval=TRUE}
+rlaplace <- function(n, mu=0, lambda=1){
+  sim_bin <- runif(n)
+  sim_bin <- ifelse(sim_bin <= 1/2, -1, 1)
+  sim <- runif(n)
+  sim <- -log(sim)/(lambda)
+  sim <- ifelse(sim_bin >= 0, -1*sim, sim)
+  sim <- mu + sim
+  return(sim)
+}
+
+sim <- rlaplace(10000)
+
+hist(sim, prob=T, col="skyblue2", breaks=100)
+curve(1/2 * exp(-abs(x)), add=T, from = -4, to = 4, col="red")
+```
+
+2.  Con el método de aceptación rechazo, simule la variable aleatoria $Z \sim N(0,1)$ usando de la distribución instrumental una distribución de Laplace(0,1). Verifique experimentalmente la distribución obtenida y compare el ratio de aceptación obtenido con el esperado.
+
+```{r eval=TRUE}
+f_normal <- function(x, mu=0, sigma=1){
+  return(1/(sqrt(2*pi*sigma))*exp(-(x-mu)^2/2))
+}
+
+g_laplace <- function(x, mu=0, lambda=1){
+  return(lambda/2*exp(-lambda*abs(x)))
+}
+
+rnormal <- function(n, mu=0, sigma2=1){
+  lp <- rlaplace(n)
+  u <- runif(n)
+  M <- 1.32
+  sim <- lp[u <= f_normal(lp)/(M*g_laplace(lp))]
+  return(sim)
+}
+
+n <- 10000
+sim <- rnormal(n)
+
+hist(sim, prob=T, col="skyblue2", breaks=100)
+curve(f_normal, add=T, from = -4, to = 4, col="red")
+
+#length(sim)/n*100 #acceptation ratio
+```
+
+3.  Para $n=1000$ y $\nu=5$ genere una muestra de $4*n+n*\nu$ normales(0,1).
+
+```{r eval=TRUE}
+n <-1000
+nu <- 5
+
+normales <- rnormal(4*n+n*nu)
+# Como controlo la cantidad de normales que creo? si dependen de cuantas rechaze.
+```
+
+4.  Usando la muestra obtenida anteriormente, obtenga $n=1000$ observaciones de las siguientes variables aleatorias:
+
+-   $R\sim \lvert\lvert Z\lvert\lvert$, con $Z\sim N(0,1)$
+-   $U\sim U(\mathbb{S}^d)$
+
+```{r eval=TRUE}
+R <- matrix(normales[1:(2*n)], 2)
+
+# Calcula los límites de los ejes
+axis_range <- range(R)
+plot_range <- c(min(axis_range), max(axis_range))
+
+# Graficar un scatter plot con ejes en la misma proporción
+plot(R[1, ], R[2, ], 
+     main = "Gráfico de Dispersión de R",
+     xlim = plot_range, ylim = plot_range,
+     xlab = "Eje X", ylab = "Eje Y",
+     col = "blue", pch = 1, asp = 1)
+
+rR = numeric()
+for(i in 1:n) {
+  rR = c(rR, sqrt((R[1,i])^2+(R[2,i])^2))
+}
+#X <- X/rR
+U <- t(t(R) / rR)
+
+# Calcula los límites de los ejes
+axis_range <- range(U)
+plot_range <- c(min(axis_range), max(axis_range))
+
+# Graficar un scatter plot con ejes en la misma proporción
+plot(U[1, ], U[2, ], 
+     main = "Gráfico de Dispersión de U",
+     xlim = plot_range, ylim = plot_range,
+     xlab = "Eje X", ylab = "Eje Y",
+     col = "blue", pch = 1, asp = 1)
+```
+
+5.  Simule una variable aleatoria normal multivariada $N(0, \Sigma)$ con $\Sigma=\begin{pmatrix} 1 & 0.5\\ 0.5 & 1\end{pmatrix}$ usando su representación estocástica $RUA$ con $A$ la descomposición de cholesky de $\Sigma$ y $R$, $U$ las variables aleatorias definidas en el item anterior.
+
+    ```{r eval=TRUE}
+
+    Sigma <- matrix(c(1, 0.5, 0.5, 1), nrow = 2)
+
+    A <- chol(Sigma)
+
+    Z <- t(t(A) %*% R)
+
+    t(Z) %*% Z/1000 # test
+
+    # Calcula los límites de los ejes
+    axis_range <- range(Z)
+    plot_range <- c(min(axis_range), max(axis_range))
+
+    # Graficar un scatter plot con ejes en la misma proporción
+    plot(Z[ ,1 ], Z[ ,2 ], 
+         main = "Gráfico de Dispersión de Z",
+         xlim = plot_range, ylim = plot_range,
+         xlab = "Eje X", ylab = "Eje Y",
+         col = "blue", pch = 1, asp = 1)
+    ```
+
+6.  Usando $n=1000$ observaciones, grafique la densidad experimental de la normal bivariada obtenida y comparela con su densidad teorica.
+
+```{r eval=TRUE}
+# Crear un scatterplot de los datos
+plot(Z[, 1], Z[, 2], pch = 16, col = "blue", xlab = "Variable 1", ylab = "Variable 2",
+     main = "Scatterplot - Densidad Empírica Bivariada")
+```
+
+```{r eval=TRUE}
+# Instalar y cargar el paquete mvtnorm si no está instalado
+if (!requireNamespace("mvtnorm", quietly = TRUE)) {
+  install.packages("mvtnorm")
+}
+library(mvtnorm)
+
+# Parámetros para la distribución normal bivariada teórica
+mean_vector <- c(0, 0)                   # Vector de medias
+cov_matrix <- matrix(c(1, 0.5, 0.5, 1), ncol = 2)  # Matriz de covarianza
+
+# Crear un rango de valores para los ejes X e Y
+x_range <- seq(-4, 4, length.out = 100)
+y_range <- seq(-4, 4, length.out = 100)
+grid <- expand.grid(x = x_range, y = y_range)
+
+# Calcular la densidad teórica en el rango de valores
+density_values <- apply(grid, 1, function(row) {
+  dmvnorm(row, mean = mean_vector, sigma = cov_matrix)
+})
+
+# Transformar la matriz en una matriz 2D
+density_matrix <- matrix(density_values, ncol = length(x_range))
+
+# Graficar el contorno de la densidad teórica
+contour(x_range, y_range, density_matrix,
+        col = colorRampPalette(c("blue", "white", "red"))(100),
+        xlab = "Variable 1", ylab = "Variable 2",
+        main = "Densidad Teórica Bivariada")
+
+```
+
+```{r eval=TRUE}
+# Instalar y cargar el paquete ggplot2 si no está instalado
+if (!requireNamespace("ggplot2", quietly = TRUE)) {
+  install.packages("ggplot2")
+}
+library(ggplot2)
+
+# Supongamos que Z es tu matriz 1000x2 con datos de una distribución normal bivariada
+# Solo para demostración, reemplaza con tus propios datos
+
+# Crear un dataframe a partir de la matriz Z
+df <- data.frame(Variable1 = Z[, 1], Variable2 = Z[, 2])
+
+# Función para calcular la densidad teórica
+density_theoretical <- function(x, y) {
+  dmvnorm(cbind(x, y), mean = c(0, 0), sigma = matrix(c(1, 0.5, 0.5, 1), ncol = 2))
+}
+
+# Crear un histograma 2D
+p <- ggplot(df, aes(x = Variable1, y = Variable2)) +
+  geom_bin2d(bins = 20, col = "white", fill = "blue") +
+  labs(x = "Variable 1", y = "Variable 2",
+       title = "Densidad Empírica Bivariada")
+
+# Calcular la densidad teórica en el rango de valores
+x_range <- seq(-4, 4, length.out = 100)
+y_range <- seq(-4, 4, length.out = 100)
+grid <- expand.grid(x = x_range, y = y_range)
+density_values <- matrix(0, nrow = length(y_range), ncol = length(x_range))
+for (i in 1:length(x_range)) {
+  for (j in 1:length(y_range)) {
+    density_values[j, i] <- density_theoretical(x_range[i], y_range[j])
+  }
+}
+
+# Añadir las curvas de densidad teórica
+p + geom_contour(data = data.frame(x = rep(x_range, length(y_range)),
+                                   y = rep(y_range, each = length(x_range)),
+                                   z = as.vector(density_values)),
+                  aes(x = x, y = y, z = z), bins = 20, color = "red", linetype = "dashed")
+
+```
+
+7.  Usando las muestras obtenidas en el punto anterior, simula una variable aleatoria $T\sim t_5(0, \sigma)$ a traves de la representación estocástica: $$
+    \sqrt{\frac{nu}{X^2_\nu}X_1^2}UA
+    $$ con $U\sim U(\mathbb{S}^d)$, $X^2\sim \chi^2_\nu$ y $A$ la descomposición de cholesky de la matriz $\Sigma$.

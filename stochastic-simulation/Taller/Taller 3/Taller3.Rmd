@@ -1,0 +1,90 @@
+---
+title: "Taller 3"
+author: "Diego Astaburuaga"
+date: "2023-08-17"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Taller 3
+
+Dado un conjunto de puntos $S\subset \mathbb{R}^2$, se define la siguiente función de densidad:
+$$
+f(x)=\frac{1}{x}\sum_{s\in S}exp(-\phi(x-s)),\quad x\in [0,1]\times [0,1]
+$$
+Con $\phi$ una función creciente tal que $\phi(0)=0$. En lo que sigue asuma que $\phi(x-s)=\psi\lvert\lvert x-s\lvert\lvert$ con $psi>0$. El objetivo del taller es usar el algoritmo de aceptación rechazo para simular puntos de la densidad anterior, para lo cual se propone el siguiente procedimiento.
+
+1. Genere aleatoriamente $S$ con $\lvert S\lvert =n$.
+```{r}
+n <- 10
+S <- matrix(runif(2*n), ncol = 2)
+
+plot(S[, 1], S[, 2], pch = 16, col = "blue", xlab = "Variable 1", ylab = "Variable 2",
+     main = "Scatter Plot en R")
+```
+
+2. Calcule numéricamente la constante $c$.
+
+Sabemos que la función al integrarla en el espacio $[0,1]\times [0,1]$ debe dar 1 para ser una función de densidad, para saber cuanto integra la función sin la constante $c$ se procederá por calcular una aproximación por Riemman.
+
+```{r}
+# Generar una malla utilizando expand.grid()
+finitud <- 1/10
+
+x_vals <- seq(0, 1, by = finitud)  # Valores para el eje X
+y_vals <- seq(0, 1, by = finitud)  # Valores para el eje Y
+
+x_vals <- x_vals + finitud/2
+y_vals <- y_vals + finitud/2
+
+# Eliminar los últimos puntos (últimos elementos) de los vectores
+num_points_to_keep <- length(x_vals) - 1  # Número de puntos a mantener
+
+x_vals <- head(x_vals, num_points_to_keep)
+y_vals <- head(y_vals, num_points_to_keep)
+
+grid_data <- expand.grid(x = x_vals, y = y_vals)
+
+# Graficar la malla utilizando la función plot()
+plot(grid_data$x, grid_data$y, pch = 16, col = "blue", xlab = "Eje X", ylab = "Eje Y",
+     main = "Malla en [0,1] x [0,1]")
+```
+Ahora con la grila y los puntos representativos se puede calcular la aproximación de la integral.
+```{r}
+# Ahora se calcula la integral
+psi = 1/(0.05)
+
+Area <- finitud^2
+
+eval_f <- function(x=c(0,0), s= matrix(c(0,0), ncol = 2), psi = psi){
+  # Calcular la distancia euclidiana de x a cada fila de S
+  distances <- sqrt(rowSums((s - matrix(rep(x, nrow(s)), ncol=2, nrow=nrow(s), byrow=TRUE))^2))
+  distances <- sum(exp(-psi * distances))
+  return(distances)
+}
+eval_f(c(0.5, 0.5), S, psi)
+```
+
+3. Con el método aceptación rechazo, simule puntos de la densidad anterior usando de la distribución instrumental una distribución uniforme en el cuadrado [0,1].
+4. Para acelerar el proceso simule usando el método aceptación rechazo con envolturas. Para lo anterior consider la densidad:
+$$
+g_\ell(x)=...
+$$
+
+
+```{r cars}
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.

@@ -1,5 +1,8 @@
 # Cargar el archivo RData desde la dirección específica
 load("~/OneDrive/University/VIII Semestre/Series de tiempo I/Tareas-Series-de-Tiempo/Tarea 1/datos_problema_6.RData")
+
+par(mfrow = c(1, 1))
+
 plot(ss)
 
 n <- length(ss)
@@ -30,3 +33,10 @@ correlograma <- acf(serie_sin_tendencia, lag.max = 20, main = "Correlograma de l
 
 # Graficar el correlograma
 plot(correlograma)
+
+# Calcular Partial Autocorrelation de la serie de tiempo
+partial <- pacf(serie_sin_tendencia, lag.max = 20, main = "Correlograma de la Serie de Tiempo")
+
+# Graficar Partial Autocorrelation
+plot(partial)
+

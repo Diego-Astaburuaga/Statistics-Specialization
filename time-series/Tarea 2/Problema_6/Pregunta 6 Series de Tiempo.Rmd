@@ -1,0 +1,76 @@
+---
+title: "Tarea 2 Series de tiempo, pregunta 6"
+author: "Diego Astaburuaga"
+date: "2023-11-09"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Pregunta 6
+
+Considere los datos de contaminación del aire (archivo Datos_aire.txt disponible en AULA). Trabaje con la segunda columna, la cual corresponde a las concentraciones de PM10 durante el año 2004, registrados en una estación de monitoreo en la comuna de La Florida. Recuerde que las observaciones son cada 1 hora. Solamente considere los meses de Junio, Julio y Agosto. Haga un análisis completo empleando modelos ARIMA estacionales. Su reporte debería incluir:
+
+$\dagger$ Gráficos y análisis descriptivos de los datos.
+
+$\dagger$ Comparar el ajuste de varios modelos. Reportar las estimaciones de los parámetros.
+
+$\dagger$ Diseñe un estudio de validación cruzada para comparar los modelos en términos de su capacidad predictiva. Reporte y comente los resultados.
+
+## Desarrollo
+
+Importamos los datos a trabajar:
+
+```{r}
+# Limpiar el entorno de trabajo al inicio
+rm(list = ls(all.names = TRUE), envir = globalenv())
+
+# Cargar datos desde el archivo .RData
+load("~/OneDrive/University/VIII Semestre/Series de tiempo I/Tareas-Series-de-Tiempo/Tarea 2/Problema_6/datos_problema_6.RData")
+
+# Imprimir la cantidad de datos
+cat("Cantidad de datos:", length(ss), "\n")
+
+# Plotear la serie temporal con fechas en el eje x
+plot(ss, main = "PM10 La Florida (Junio-Agosto 2004)",
+     ylab = "Concentración de PM10", xlab = "Fecha y Hora")
+```
+
+```{r}
+# Análisis descriptivo
+pm10_jun_jul_ago <- ss
+
+summary(pm10_jun_jul_ago)
+hist(pm10_jun_jul_ago, main = "Histograma de PM10 (Junio, Julio y Agosto 2004)",
+     xlab = "Concentración de PM10", ylab = "Frecuencia", col = "lightblue", border = "black")
+
+# Ajustar modelos ARIMA estacionales
+library(forecast)
+# Supongamos que queremos ajustar un modelo ARIMA(1,0,1)(1,1,1)12 como ejemplo
+modelo_arima <- auto.arima(pm10_jun_jul_ago, seasonal = TRUE, stepwise = FALSE, approximation = FALSE)
+summary(modelo_arima)
+
+# Comparar ajuste de modelos
+# Puedes ajustar varios modelos y comparar sus estadísticas, por ejemplo, usando la función AIC
+modelo_arima_1 <- auto.arima(pm10_jun_jul_ago, seasonal = TRUE, stepwise = FALSE, approximation = FALSE, order = c(1, 0, 1), seasonal = list(order = c(1, 1, 1), period = 12))
+modelo_arima_2 <- auto.arima(pm10_jun_jul_ago, seasonal = TRUE, stepwise = FALSE, approximation = FALSE, order = c(0, 1, 1), seasonal = list(order = c(1, 1, 1), period = 12))
+
+# Comparar modelos
+AIC_1 <- AIC(modelo_arima_1)
+AIC_2 <- AIC(modelo_arima_2)
+
+# Diseñar un estudio de validación cruzada
+# Puedes usar la función forecast::accuracy para evaluar la precisión del modelo en un conjunto de prueba
+conjunto_entrenamiento <- window(pm10_jun_jul_ago, end = c(2004, 7, 31))
+conjunto_prueba <- window(pm10_jun_jul_ago, start = c(2004, 8, 1))
+modelo_final <- auto.arima(conjunto_entrenamiento, seasonal = TRUE, stepwise = FALSE, approximation = FALSE, order = c(1, 0, 1), seasonal = list(order = c(1, 1, 1), period = 12))
+predicciones <- forecast(modelo_final, h = length(conjunto_prueba))
+
+# Evaluar la precisión del modelo
+precision <- accuracy(predicciones, conjunto_prueba)
+precision
+```

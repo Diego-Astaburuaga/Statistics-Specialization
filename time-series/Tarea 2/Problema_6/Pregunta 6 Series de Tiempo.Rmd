@@ -26,41 +26,44 @@ $\dagger$ Diseñe un estudio de validación cruzada para comparar los modelos en
 Importamos los datos a trabajar:
 
 ```{r}
-# Limpiar el entorno de trabajo al inicio
-rm(list = ls(all.names = TRUE), envir = globalenv())
+# Cargar la serie de tiempo desde el archivo CSV
+ss <- read.csv("~/OneDrive/University/VIII Semestre/Series de tiempo I/Tareas-Series-de-Tiempo/Tarea 2/Problema_6/serie_tiempo.csv")
 
-# Cargar datos desde el archivo .RData
-load("~/OneDrive/University/VIII Semestre/Series de tiempo I/Tareas-Series-de-Tiempo/Tarea 2/Problema_6/datos_problema_6.RData")
+# Agregar una tabla resumen
+summary_table <- data.frame(
+  Cantidad_de_Datos = length(ss$Serie.de.Tiempo),
+  Media = mean(ss$Serie.de.Tiempo),
+  Varianza = var(ss$Serie.de.Tiempo)
+)
 
-# Convertir 'ss' a una serie de tiempo con frecuencia 24
-ss <- ts(ss, frequency=24)
+# Imprimir la tabla resumen
+print(summary_table)
 
-# Supongamos que tienes un data frame llamado 'datos' en R
-write.csv(ss, file = "datos.csv", row.names = FALSE)
+# Crear la serie temporal
+ts <- ts(ss$Serie.de.Tiempo, frequency = 24)
+```
 
-# Imprimir la cantidad de datos
-cat("Cantidad de datos:", length(ss), "\n")
-
-# Plotear la serie temporal con fechas en el eje x
-plot(ss, main = "PM10 La Florida (Junio-Agosto 2004)",
-     ylab = "Concentración de PM10", xlab = "Fecha y Hora")
+```{r}
+# Plotear la serie temporal con líneas continuas
+plot(ts, main = "PM10 La Florida (Junio-Agosto 2004)",
+     ylab = "Concentración de PM10", xlab = "Día", type = "l")
 ```
 
 ### Análisis descriptivo sin decompose
 
 ```{r}
 # Resumen estadístico
-summary(ss)
+summary(ts)
 
 # Histograma de PM10
-hist(ss, main = "Histograma de PM10 (Junio, Julio y Agosto 2004)",
+hist(ts, main = "Histograma de PM10 (Junio, Julio y Agosto 2004)",
      xlab = "Concentración de PM10", ylab = "Frecuencia", col = "lightblue", border = "black")
 
 # ACF con más lags
-acf(ss, lag.max = 30)
+acf(ts, lag.max = 30)
 
 # PACF con más lags
-pacf(ss, lag.max = 30)
+pacf(ts, lag.max = 30)
 
 ```
 
@@ -68,7 +71,7 @@ pacf(ss, lag.max = 30)
 
 ```{r}
 # Decomposición de la serie temporal
-decomposition <- decompose(ss)
+decomposition <- decompose(ts)
 
 # Gráfico de la decomposición
 plot(decomposition)

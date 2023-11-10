@@ -32,6 +32,12 @@ rm(list = ls(all.names = TRUE), envir = globalenv())
 # Cargar datos desde el archivo .RData
 load("~/OneDrive/University/VIII Semestre/Series de tiempo I/Tareas-Series-de-Tiempo/Tarea 2/Problema_6/datos_problema_6.RData")
 
+# Convertir 'ss' a una serie de tiempo con frecuencia 24
+ss <- ts(ss, frequency=24)
+
+# Supongamos que tienes un data frame llamado 'datos' en R
+write.csv(ss, file = "datos.csv", row.names = FALSE)
+
 # Imprimir la cantidad de datos
 cat("Cantidad de datos:", length(ss), "\n")
 
@@ -40,37 +46,52 @@ plot(ss, main = "PM10 La Florida (Junio-Agosto 2004)",
      ylab = "Concentración de PM10", xlab = "Fecha y Hora")
 ```
 
-```{r}
-# Análisis descriptivo
-pm10_jun_jul_ago <- ss
+### Análisis descriptivo sin decompose
 
-summary(pm10_jun_jul_ago)
-hist(pm10_jun_jul_ago, main = "Histograma de PM10 (Junio, Julio y Agosto 2004)",
+```{r}
+# Resumen estadístico
+summary(ss)
+
+# Histograma de PM10
+hist(ss, main = "Histograma de PM10 (Junio, Julio y Agosto 2004)",
      xlab = "Concentración de PM10", ylab = "Frecuencia", col = "lightblue", border = "black")
 
-# Ajustar modelos ARIMA estacionales
-library(forecast)
-# Supongamos que queremos ajustar un modelo ARIMA(1,0,1)(1,1,1)12 como ejemplo
-modelo_arima <- auto.arima(pm10_jun_jul_ago, seasonal = TRUE, stepwise = FALSE, approximation = FALSE)
-summary(modelo_arima)
+# ACF con más lags
+acf(ss, lag.max = 30)
 
-# Comparar ajuste de modelos
-# Puedes ajustar varios modelos y comparar sus estadísticas, por ejemplo, usando la función AIC
-modelo_arima_1 <- auto.arima(pm10_jun_jul_ago, seasonal = TRUE, stepwise = FALSE, approximation = FALSE, order = c(1, 0, 1), seasonal = list(order = c(1, 1, 1), period = 12))
-modelo_arima_2 <- auto.arima(pm10_jun_jul_ago, seasonal = TRUE, stepwise = FALSE, approximation = FALSE, order = c(0, 1, 1), seasonal = list(order = c(1, 1, 1), period = 12))
+# PACF con más lags
+pacf(ss, lag.max = 30)
 
-# Comparar modelos
-AIC_1 <- AIC(modelo_arima_1)
-AIC_2 <- AIC(modelo_arima_2)
-
-# Diseñar un estudio de validación cruzada
-# Puedes usar la función forecast::accuracy para evaluar la precisión del modelo en un conjunto de prueba
-conjunto_entrenamiento <- window(pm10_jun_jul_ago, end = c(2004, 7, 31))
-conjunto_prueba <- window(pm10_jun_jul_ago, start = c(2004, 8, 1))
-modelo_final <- auto.arima(conjunto_entrenamiento, seasonal = TRUE, stepwise = FALSE, approximation = FALSE, order = c(1, 0, 1), seasonal = list(order = c(1, 1, 1), period = 12))
-predicciones <- forecast(modelo_final, h = length(conjunto_prueba))
-
-# Evaluar la precisión del modelo
-precision <- accuracy(predicciones, conjunto_prueba)
-precision
 ```
+
+### Análisis descriptivo luego de decompose
+
+```{r}
+# Decomposición de la serie temporal
+decomposition <- decompose(ss)
+
+# Gráfico de la decomposición
+plot(decomposition)
+
+# Serie de tiempo de los residuos con eliminación de NaN
+residuals <- na.omit(decomposition$random)
+
+# Resumen estadístico de los residuos
+summary(residuals)
+
+# Histograma de los residuos
+hist(residuals, main = "Histograma de Residuos (Junio, Julio y Agosto 2004)",
+     xlab = "Residuos", ylab = "Frecuencia", col = "lightblue", border = "black")
+
+# ACF de los residuos con más lags
+acf(residuals, lag.max = 30)
+
+# PACF de los residuos con más lags
+pacf(residuals, lag.max = 30)
+
+```
+
+
+
+
+

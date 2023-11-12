@@ -53,4 +53,43 @@ auto.arima(residuos) #ARIMA(4,0,2)
 # Ajustar modelo ARIMA para la serie original
 auto.arima(serie_tiempo)
 
+# Crear una lista para almacenar los modelos y sus AIC
+modelos <- list()
+
+# Ajustar modelo ARIMA(1,0,1)
+modelo1 <- arima(serie_tiempo, order=c(1,0,1))
+modelos[["ARIMA(1,0,1)"]] <- modelo1
+
+# Ajustar modelo ARIMA(2,0,2)
+modelo2 <- arima(serie_tiempo, order=c(2,0,2))
+modelos[["ARIMA(2,0,2)"]] <- modelo2
+
+# Ajustar modelo ARIMA(3,0,3)
+modelo3 <- arima(serie_tiempo, order=c(3,0,3))
+modelos[["ARIMA(3,0,3)"]] <- modelo3
+
+# Comparar AIC
+aic_valores <- sapply(modelos, AIC)
+print(aic_valores)
+
+# Asegurarte de que los índices sean numéricos
+serie_tiempo$num_index <- seq_along(serie_tiempo)
+
+serie_tiempo
+
+# Dividir la serie temporal en conjuntos de entrenamiento y prueba
+train_size <- floor(length(serie_tiempo) * 0.8)
+conjunto_entrenamiento <- window(serie_tiempo, end=train_size)
+conjunto_prueba <- window(serie_tiempo, start=train_size+1)
+
+# Ajustar modelo ARIMA al conjunto de entrenamiento
+modelo_entrenamiento <- auto.arima(conjunto_entrenamiento)
+
+# Predecir utilizando el modelo en el conjunto de prueba
+predicciones <- forecast(modelo_entrenamiento, h=length(conjunto_prueba))
+
+# Calcular el error (por ejemplo, RMSE)
+error_rmse <- sqrt(mean((predicciones$mean - conjunto_prueba$Serie.de.Tiempo)^2))
+print(paste("RMSE:", error_rmse))
+
 

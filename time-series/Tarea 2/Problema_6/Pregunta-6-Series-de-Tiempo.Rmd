@@ -47,7 +47,9 @@ cantidad_datos <- length(serie_tiempo)
 print(paste("Cantidad de datos en la serie de tiempo:", cantidad_datos))
 ```
 
-Veamos la serie de tiempo y algúnos gráficos asociados de interés
+### Análisis exploratorio
+
+Veamos la serie de tiempo y algunos gráficos asociados de interés
 
 ```{r Gráficos ACF y PACF serie original}
 # Graficar la serie de tiempo con información de fechas
@@ -58,10 +60,6 @@ plot(serie_tiempo, main="Serie de Tiempo (Junio 2004 - Agosto 2004)", xlab="Fech
 par(mfrow=c(2,1))
 acf(serie_tiempo, main="Autocorrelation Function (ACF)")
 pacf(serie_tiempo, main="Partial Autocorrelation Function (PACF)")
-
-# Graficar el periodograma
-par(mfrow=c(1,1))
-per <- periodogram(serie_tiempo, main="Periodograma")
 ```
 
 Estudiemos la descomposición de la serie de tiempo en sus partes estacional, tendencia y residuos
@@ -92,6 +90,40 @@ qqline(residuos, col = 2)
 lag.plot(residuos, lags=4, main="Xt vs Xt-4 para Residuos", col="blue")
 ```
 
+Estudiemos la ACF y la PACF de la serie original en conjunto con la serie diferenciada para eliminar tendencia y la serie diferenciada estacional $s=4$ para incluir la estacionalidad.
+
+```{r PACF y ACF de las distintas series}
+# Gráficos para la serie original
+par(mfrow=c(1,3))
+plot(serie_tiempo, main="Serie de Tiempo (Junio 2004 - Agosto 2004)", xlab="Fecha", ylab="Valor", col="blue")
+acf(serie_tiempo, main="Autocorrelation Function (ACF)")
+pacf(serie_tiempo, main="Partial Autocorrelation Function (PACF)")
+
+# Gráficos para la primera diferencia
+par(mfrow=c(1,3))
+plot(diff(serie_tiempo), type="o", main="Primera Diferencia")
+abline(h=2*sqrt(var(diff(serie_tiempo))), col="red", lty=2)
+abline(h=-2*sqrt(var(diff(serie_tiempo))), col="red", lty=2)
+acf(diff(serie_tiempo), lag.max=48, main="ACF de Primera Diferencia")
+pacf(diff(serie_tiempo), lag.max=48, main="PACF de Primera Diferencia")
+
+# Gráficos para la diferencia estacional
+par(mfrow=c(1,3))
+plot(diff(serie_tiempo, 24), type="o", main="Diferencia Estacional (s=24)")
+acf(diff(serie_tiempo, 24), lag.max=48, main="ACF de Diferencia Estacional (s=24)")
+pacf(diff(serie_tiempo, 24), lag.max=48, main="PACF de Diferencia Estacional (s=24)")
+
+# Gráficos para dos diferencias estacionales
+par(mfrow=c(1,3))
+plot(diff(diff(serie_tiempo, 24),24), type="o", main="Diferencia Estacional (s=24)")
+acf(diff(diff(serie_tiempo, 24),24), lag.max=48, main="ACF de Diferencia Estacional (s=24)")
+pacf(diff(diff(serie_tiempo, 24),24), lag.max=48, main="PACF de Diferencia Estacional (s=24)")
+
+
+```
+
+### Ajuste auto.arima
+
 Ajustemos un modelo para los residuos y un modelo para la serie original. Viendo los datos anterior se podría esperar para los residuos una parte $MA(2)$ debido a la PACF y una parte $AR(3)$ o $AR(4)$ debido a la forma aparentemente lineal de los gráficos anteriores.
 
 Se espera que el modelo ARIMA que se ajuste para la serie original pueda detectar la estacionalidad del modelo (24).
@@ -120,7 +152,7 @@ summary(serie.forecast)
 plot(serie.forecast, main="Predicción de Serie Original")
 ```
 
-### Comparación de distintos Modelos
+### Comparación de ajustes de varios modelos
 
 Para comparar varios modelos, puedes ajustar diferentes configuraciones de modelos ARIMA y comparar sus criterios de información, como el AIC (Criterio de Información de Akaike) o el BIC (Criterio de Información Bayesiano). En este ejemplo, ajustaré modelos ARIMA con diferentes configuraciones y compararé el AIC. Puedes hacer ajustes según tus necesidades.
 
@@ -130,29 +162,21 @@ Consideramos modelos con $\operatorname{MA}(2)$ debido a la información de la P
 # Crear una lista para almacenar los modelos y sus AIC
 modelos <- list()
 
-# Ajustar modelo ARIMA(4,0,2)(1,0,1)_24
-modelo1 <- arima(serie_tiempo, order=c(1,0,1), seasonal=c(1,0,1))
-modelos[["ARIMA(1,0,1)(1,0,1)_24"]] <- modelo1
+# Ajustar modelo ARIMA(1,0,1)(1,0,1)_24
+modelo1 <- arima(serie_tiempo, order=c(4,0,2), seasonal=list(order=c(1,0,1), period=24))
+modelos[["ARIMA(4,0,2)(1,0,1)_24"]] <- modelo1
 
-# Ajustar modelo ARIMA(2,0,2)
-modelo2 <- arima(serie_tiempo, order=c(2,0,2), seasonal=c(2,0,2))
-modelos[["ARIMA(2,0,2)(2,0,2)_24"]] <- modelo2
+# Ajustar modelo ARIMA(2,0,2)(2,0,2)_24
+modelo2 <- arima(serie_tiempo, order=c(4,0,2), seasonal=list(order=c(2,0,2), period=24))
+modelos[["ARIMA(4,0,2)(2,0,2)_24"]] <- modelo2
 
-# Ajustar modelo ARIMA(3,0,3)
-modelo3 <- arima(serie_tiempo, order=c(3,0,3), seasonal=c(3,0,3))
-modelos[["ARIMA(3,0,3)(3,0,3)_24"]] <- modelo3
+# Ajustar modelo ARIMA(4,0,2)(1,1,1)_24
+modelo3 <- arima(serie_tiempo, order=c(4,0,2), seasonal=list(order=c(1,1,1), period=24))
+modelos[["ARIMA(4,0,2)(1,1,1)_24"]] <- modelo3
 
-# Ajustar modelo ARIMA(1,0,1) con parte estacional
-modelo4 <- arima(serie_tiempo, order=c(1,0,1), seasonal=c(1,0,1))
-modelos[["ARIMA(1,0,1)(1,0,1)_24"]] <- modelo4
-
-# Ajustar modelo ARIMA(2,0,2) con parte estacional
-modelo5 <- arima(serie_tiempo, order=c(2,0,2), seasonal=c(2,0,2))
-modelos[["ARIMA(2,0,2)(2,0,2)_24"]] <- modelo5
-
-# Ajustar modelo ARIMA(3,0,3) con parte estacional
-modelo6 <- arima(serie_tiempo, order=c(3,0,3), seasonal=c(3,0,3))
-modelos[["ARIMA(3,0,3)(3,0,3)_24"]] <- modelo6
+# Ajustar modelo ARIMA(4,0,2)(2,1,2)_24
+modelo4 <- arima(serie_tiempo, order=c(4,0,2), seasonal=list(order=c(2,1,2), period=24))
+modelos[["ARIMA(4,0,2)(2,1,2)_24"]] <- modelo4
 
 # Comparar AIC
 aic_valores <- sapply(modelos, AIC)

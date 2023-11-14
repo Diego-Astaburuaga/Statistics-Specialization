@@ -31,20 +31,20 @@ Indagando se encuentra el metodo \texttt{Arima} el cual estima los parámetros d
 
 ```{r}
 # Código para generar datos y estimar parámetros MLE
-set.seed(777)
-data <- arima.sim(model = list(ma = c(1, -0.6)), n = 36) + 100
+set.seed(26092016)
+data <- arima.sim(model = list(ma = c(-1, 0.6)), n = 36) + 100 # la función requiere poner los parámetros ma con signos cambiados
 
 # Configuración del gráfico
-ts.plot(data, col = 1:2, lty = 1:2, lwd = 2, main = "Serie Temporal",
-        xlab = "Indice", ylab = "Valor", gpars = list(cex.lab = 1.2, cex.axis = 1.2))
+ts.plot(data, col = "black", lty = 1, lwd = 2, main = "Serie Temporal",
+        xlab = "Índice", ylab = "Valor", gpars = list(cex.lab = 1.2, cex.axis = 1.2))
 
 # Agregar nombres a las columnas y leyenda
-legend("topright", legend = c("Serie de tiempo"), col = 1:2, lty = 1:2, cex = 1.2)
+legend("topright", legend = c("Serie de tiempo"), col = "black", lty = 1, cex = 1.2)
 
 library(forecast)
 
 # Estimar parámetros MLE con los primeros 32 valores
-model <- Arima(data[1:32], order=c(0, 0, 2))
+model <- Arima(data[1:32], order = c(0, 0, 2))
 theta_hat <- coef(model)[c('ma1', 'ma2')]
 mu_hat <- coef(model)[3]
 
@@ -61,16 +61,20 @@ predictions <- forecast(model, h=4)
 predicted_values <- as.numeric(predictions$mean)
 
 # Gráfico con las predicciones y línea horizontal de la media estimada
-ts.plot(data, col = 1:2, lty = 1:2, lwd = 2, main = "Serie Temporal con Predicciones",
-        xlab = "Indice", ylab = "Valor", gpars = list(cex.lab = 1.2, cex.axis = 1.2))
-lines(33:36, predicted_values, col = "green", lty = 2, lwd = 2)
+plot(28:36, data[28:36],
+     main = "Últimos 4 Términos de la Serie y Predicciones",
+     xlab = "Indice", ylab = "Valor", cex.lab = 1.2, cex.axis = 1.2, ylim = c(97, 102))
+lines(28:36, data[28:36], col = "black", lty = 1, lwd = 2)
+
+lines(33:36, predicted_values, col = "green", lty = 1, lwd = 2)
+points(33:36, predicted_values, col = "green")
 
 # Agregar línea horizontal para la media estimada
-abline(h = mu_hat, col = "blue", lty = 2, lwd = 2)
+abline(h = mu_hat, col = "blue", lty = 2, lwd = 1)
 
 # Agregar nombres a las columnas y leyenda
-legend("topright", legend = c("Serie de tiempo", "Predicciones", "Media Estimada"), 
-       col = c(1, "green", "blue"), lty = c(1, 2, 2), lwd = 2, cex = 1.2)
+legend("topleft", legend = c("Serie de tiempo", "Predicciones", "Media Estimada"), 
+       col = c("black", "green", "blue"), lty = c(1, 1, 2), lwd = 1, cex = 1.0)
 
 ```
 
@@ -98,32 +102,32 @@ legend("topright", legend = c("Diferencia >= 0", "Diferencia < 0"), fill = c("gr
 
 se recalca que para valores más lejanos (en especifico el último), el error es mayor. Es importante notar que las últimas dos predicciones corresponden justamente con el promedio de la serie de tiempo debido a la naturaleza el modelo $\mathrm{MA}(2)$, en efecto:
 ```{r}
-print('Últimos valores predichos:')
 print(comparison_df$Valor_Predicho[3:4])
-print('Media:')
 print(mu_hat)
 ```
 
 ## d. Banda de confianza del 95%
 ```{r}
-# Configuración del gráfico
-plot(30:36, data[30:36], col = "black", pch = 16, 
+# Gráfico con las predicciones y línea horizontal de la media estimada
+plot(28:36, data[28:36],
      main = "Últimos 4 Términos de la Serie y Predicciones",
      xlab = "Indice", ylab = "Valor", cex.lab = 1.2, cex.axis = 1.2, ylim = c(95, 105))
+lines(28:36, data[28:36], col = "black", lty = 1, lwd = 2)
 
 # Obtener intervalos de confianza del 95%
 lower_bound <- as.numeric(predictions$lower[, "95%"])
 upper_bound <- as.numeric(predictions$upper[, "95%"])
 
 # Gráfico con la banda de confianza del 95%
-lines(33:36, lower_bound, col = "blue", lty = 3, lwd = 4)
-lines(33:36, upper_bound, col = "blue", lty = 3, lwd = 4)
+lines(33:36, lower_bound, col = "blue", lty = 1, lwd = 2)
+lines(33:36, upper_bound, col = "blue", lty = 1, lwd = 2)
 
 # Añadir valores predichos y línea horizontal de la media estimada
-points(33:36, predicted_values, col = "green", pch = 16)
+lines(33:36, predicted_values, col = "green", lty = 1, lwd = 2)
+points(33:36, predicted_values, col = "green", pch = 1)
 abline(h = mu_hat, col = "red", lty = 2, lwd = 1)
 
 # Agregar leyenda
 legend("bottomleft", legend = c("Últimos 4 Términos", "Predicciones", "Media Estimada", "Banda de Confianza"),
-       col = c("black", "green", "red", "blue"), lty = c(1, 1, 2, 3), lwd = 2, cex = 1)
+       col = c("black", "green", "red", "blue"), lty = c(1, 1, 2, 1), lwd = 2, cex = 1)
 ```

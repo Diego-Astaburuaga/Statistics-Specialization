@@ -116,8 +116,8 @@ direction_save <- paste0(current_directory, "images/geo_locPlot.png")
 ggsave(direction_save, plot = geo_locPlot, width = 7, height = 5, units = "in")
 
 
-## Plotting the geographical locations of data points with 'Value' intensity as color
-#geo_loc_heat <- ggplot(anomalies, aes(x = lon, y = lat, color = Value)) +
+# # Plotting the geographical locations of data points with 'Value' intensity as color
+# geo_loc_heat <- ggplot(anomalies, aes(x = lon, y = lat, color = Value)) +
 #  geom_point(alpha = 0.5) +
 #  scale_color_gradient(low = "blue", high = "red") +
 #  ggtitle("Geographical Distribution of Data Points by 'Value' Intensity") +
@@ -125,9 +125,9 @@ ggsave(direction_save, plot = geo_locPlot, width = 7, height = 5, units = "in")
 #  ylab("Latitude") +
 #  labs(color = "'Value' Intensity") +  # Correct way to set the legend title
 #  theme_minimal()
-#
-### Display the plot
-#print(geo_loc_heat)
+
+# ## Display the plot
+# print(geo_loc_heat)
 #
 ### Save the plot to a png file
 #direction_save <- paste0(current_directory, "images/geo_loc_heat.png")

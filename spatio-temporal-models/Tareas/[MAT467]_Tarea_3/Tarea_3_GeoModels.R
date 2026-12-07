@@ -1,0 +1,190 @@
+rm(list=ls())
+require(GeoModels)
+library(mapproj)
+library(sp)
+library(geoR)
+
+
+
+#############
+data(anomalies)
+head(anomalies)
+loc=cbind(anomalies[,1],anomalies[,2])
+z=cbind(anomalies[,3])
+
+
+### map data
+quilt.plot(loc,z,xlab="long",ylab="lat")
+map("usa", add = TRUE)
+
+########### sinuisoidal projection  ##############
+P.sinusoidal <- mapproject(loc[,1],loc[,2],projection="sinusoidal")
+loc<-cbind(P.sinusoidal$x,P.sinusoidal$y)*6371
+maxdist=max(dist(loc))
+
+
+
+#### semivariogram 
+
+evariog=GeoVariogram(data=z, coordx=loc,maxdist=200)
+plot(evariog,ylim=c(0,1),pch=20,xlab="Km",ylab="Semi-variogram")
+
+
+
+
+
+CorrParam("Matern") 
+NuisParam("Gaussian")
+NuisParam("SkewGaussian")
+
+
+corrmodel="Matern"
+###########
+I=Inf
+start=list(mean=mean(z),sill=var(z),nugget=0.10,scale=200)
+lower=list(mean=-I,sill=0,nugget=0,scale=0)
+upper=list(mean=I,sill=I,nugget=1,scale=I)
+
+fixed=list(smooth=0.5)
+pcl1=GeoFit2(coordx=loc,corrmodel=corrmodel,data=z,
+             likelihood="Conditional",type="Pairwise",model="Gaussian",
+             optimizer="nlminb",lower=lower,upper=upper,sensitivity=TRUE,
+             neighb=3, start=start,fixed=fixed)
+pcl1
+###########
+
+start=list(nugget=0.1,scale=200,mean=mean(z),sill=var(z),skew=0.4)
+
+
+lower2=list(mean=-I,sill=0,skew=-I,scale=0,nugget=0)
+upper2=list(mean=I,sill=I,skew=I,scale=I,nugget=1)
+pcl2=GeoFit2(coordx=loc,corrmodel=corrmodel,data=z,
+             likelihood="Conditional",type="Pairwise",model="SkewGaussian",sensitivity=TRUE,
+             optimizer="nlminb",lower=lower2,upper=upper2,
+             neighb=3,start=start,fixed=fixed)
+pcl2
+
+#######################################################
+############# residuals ###############################
+res1=GeoResiduals(pcl1)
+res2=GeoResiduals(pcl2)
+
+
+GeoQQ(res1,type="D",breaks=50,ylim=c(0,0.45))
+GeoQQ(res2,type="D",breaks=50,ylim=c(0,0.45))
+
+
+evariog=GeoVariogram(data=res1$data,coordx=loc,maxdist=maxdist/4)
+GeoCovariogram(res1,show.vario=TRUE, vario=evariog,pch=20,ylim=c(0,1.3))
+evariog=GeoVariogram(data=res2$data,coordx=loc,maxdist=maxdist/4)
+GeoCovariogram(res2,show.vario=TRUE, vario=evariog,pch=20,ylim=c(0,1.7))
+
+#######################################################
+
+###### cross  validation
+set.seed(9)
+a1=GeoCV(pcl1, K=100, estimation=TRUE, n.fold=0.25,local=TRUE,neighb=100)
+set.seed(9)
+a2=GeoCV(pcl2, K=100,estimation=TRUE, n.fold=0.25,local=TRUE,neighb=100)
+mean(a1$rmse);mean(a2$rmse);
+mean(a1$mae);mean(a2$mae);
+
+
+
+
+
+
+############# prediction map ####################
+Sr1 = Polygon(loc)
+Srs1 = Polygons(list(Sr1), "s1")
+SpP = SpatialPolygons(list(Srs1))
+
+long1=min(loc[,1])-5;long2=max(loc[,1])+5
+lat1=min(loc[,2])-5;lat2=max(loc[,2])+5
+lat_seq=seq(lat1,lat2,23)
+lon_seq=seq(long1,long2,23)
+coords_tot=as.matrix(expand.grid(lon_seq,lat_seq))
+gr.in <- locations.inside(coords_tot, SpP)
+
+pr1<-GeoKrigloc(loc=gr.in,coordx=loc,corrmodel=corrmodel,mse=TRUE,
+                model="Gaussian",neighb=100,
+                param=append(pcl1$param,pcl1$fixed),data=z)
+
+pr2<-GeoKrigloc(loc=gr.in,coordx=loc,corrmodel=corrmodel,mse=TRUE,
+                model="SkewGaussian",neighb=100,
+                param=append(pcl2$param,pcl2$fixed),data=z)
+
+par(mfrow=c(2,2))
+
+quilt.plot(gr.in,pr1$pred)
+quilt.plot(gr.in,pr1$mse) 
+quilt.plot(gr.in,pr2$pred)
+quilt.plot(gr.in,pr2$mse)
+#######################################
+
+
+
+
+
+
+
+
+
+
+
+
+# Instalar y cargar las librerías necesarias
+install.packages("sp")
+install.packages("gstat")
+install.packages("sf")
+install.packages("geoR")
+install.packages("maps")
+install.packages("maptools")
+
+library(sp)
+library(gstat)
+library(sf)
+library(geoR)
+library(maps)
+library(maptools)
+
+# Cargar el conjunto de datos
+data(anomalies, package = "geoR")
+
+# Crear un data frame con las coordenadas y valores
+anomalies_data <- data.frame(x = anomalies$coords[,1], y = anomalies$coords[,2], value = anomalies$data)
+
+# Convertir a objeto espacial
+coordinates(anomalies_data) <- ~x+y
+
+# Obtener el mapa de Estados Unidos
+usa_map <- map("state", fill = TRUE, plot = FALSE)
+usa_polygon <- map2SpatialPolygons(usa_map, IDs = usa_map$names, proj4string = CRS("+proj=longlat +datum=WGS84"))
+
+# Crear una cuadrícula de puntos
+grd <- makegrid(usa_polygon, cellsize = 1)  # Ajustar cellsize según la resolución deseada
+grd <- SpatialPoints(grd, proj4string = CRS(proj4string(usa_polygon)))
+
+# Filtrar los puntos que están dentro del contorno de Estados Unidos
+grd <- grd[usa_polygon, ]
+
+# Ajustar el modelo de covarianza de Matérn
+variogram_model <- variogram(value ~ 1, anomalies_data)
+fit_variogram_model <- fit.variogram(variogram_model, vgm(model = "Mat", psill = 1, range = 30, kappa = 0.5))
+
+# Mostrar el modelo ajustado
+print(fit_variogram_model)
+
+# Definir el modelo de kriging universal
+kriging_model <- gstat(
+  formula = value ~ 1,
+  locations = anomalies_data,
+  nmax = 10,
+  model = fit_variogram_model
+)
+
+# Realizar kriging universal
+kriging_result <- predict(kriging_model, newdata = grd)
+
+# Visualizar los resultados del kriging
+spplot(kriging_result["var1.pred"], main = "Kriging Universal Prediction within USA")

@@ -1,8 +1,8 @@
 # Statistics Specialization
 
 Coursework from the statistics track of my Mathematical Civil Engineering degree at Universidad Técnica Federico
-Santa María (USM), Chile. Each folder holds my reports, code and figures for one course. The reports and code
-comments are in Spanish.
+Santa María (USM), Chile. Each folder is one course: its README lists the topics covered, and the works inside are
+numbered in course order (`01-…`, `02-…`). The reports and code comments are in Spanish.
 
 | Folder | Course | Term | Topics | Tools |
 |---|---|---|---|---|

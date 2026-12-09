@@ -1,31 +1,16 @@
-# MAT267 Time Series (USM, 2023-2)
+# Time Series (MAT267, USM, 2023-2)
 
 Professor: Alfredo Alegría. Individual homework.
 
-## [homework-1](homework-1)
+**Topics covered in the course:** stationary processes and autocovariance; AR, MA and ARMA models, causality and
+the general linear process; ACF and PACF; trend and seasonal decomposition; model identification and maximum
+likelihood estimation; forecasting and prediction intervals; ARIMA and seasonal ARIMA models; model comparison
+and cross-validation.
 
-Theory of linear processes and a first data analysis.
-
-- Autocovariance of AR(1), AR(2) and MA processes; stationarity and the general linear-process form; the
-  non-causal AR(1) solution.
-- Theoretical ACF of MA(1) and MA(2) for several parameter values (`images/Corr_MA*`).
-- Trend removal, decomposition and correlograms of a time series (`question_5.R`, `question_6.R`).
-
-Files: `report.pdf`, `time_series_homework_1.ipynb`, R scripts, `images/`.
-
-## [homework-2](homework-2)
-
-Forecasting and seasonal ARIMA.
-
-- Forecasts and prediction intervals for an AR(2) model; optimal forecasts with a linear trend; seasonal ARIMA
-  identification from a characteristic polynomial.
-- [`question-2-forecasting`](homework-2/question-2-forecasting): simulate an MA(2), fit it by maximum likelihood on
-  32 points and compare 4-step forecasts and 95% bands with the held-out values.
-- [`question-6-pm10-sarima`](homework-2/question-6-pm10-sarima): hourly PM10 concentrations, La Florida (Santiago),
-  June–August 2004. Descriptive analysis, several seasonal ARIMA fits and a cross-validation study of their
-  predictive performance, in R (`RmdReport.Rmd`, `RScripts.R`) and Python (`Python-*.ipynb`).
-
-Files: `report.pdf` (full), `report_short.pdf` (less code).
+| # | Work | Content |
+|---|---|---|
+| 01 | [ARMA processes and decomposition](01-arma-processes-and-decomposition) | Autocovariance of AR(1), AR(2) and MA processes; stationarity and the linear-process form; the non-causal AR(1) solution; theoretical ACF of MA(1)/MA(2); trend removal, decomposition and correlograms of a series. `report.pdf`, notebook, R scripts |
+| 02 | [Forecasting and seasonal ARIMA](02-forecasting-and-seasonal-arima) | AR(2) forecasts and intervals, optimal forecasts with a trend, seasonal ARIMA identification. [`question-2-ma2-forecasting`](02-forecasting-and-seasonal-arima/question-2-ma2-forecasting): simulate an MA(2), fit by maximum likelihood and check 4-step forecasts against held-out values. [`question-6-pm10-sarima`](02-forecasting-and-seasonal-arima/question-6-pm10-sarima): hourly PM10 in La Florida (Santiago), June–August 2004; seasonal ARIMA fits compared by cross-validation, in R and Python. `report.pdf`, `report_short.pdf` |
 
 **Data.** `Datos_aire.txt` was provided by the course; it comes from Chile's public air-quality monitoring network
 (SINCA). `serie_tiempo.csv` is the cleaned June–August series.
@@ -34,6 +19,8 @@ Files: `report.pdf` (full), `report_short.pdf` (less code).
 
 ## Versión en español
 
-Tareas de MAT267 Series de Tiempo (profesor Alfredo Alegría). Tarea 1: autocovarianzas de procesos AR y MA,
-estacionariedad, ACF teórica y descomposición de una serie. Tarea 2: predicción con modelos AR(2) y MA(2),
-ARIMA estacional y un análisis completo de PM10 en La Florida (2004) con validación cruzada, en R y Python.
+**Series de Tiempo (MAT267)**, profesor Alfredo Alegría. Temas del ramo: procesos estacionarios, modelos AR, MA y
+ARMA, ACF y PACF, descomposición, estimación, predicción, ARIMA estacional y validación cruzada.
+
+- 01: procesos ARMA y descomposición de una serie.
+- 02: predicción y ARIMA estacional, con un análisis completo de PM10 en La Florida (2004) en R y Python.

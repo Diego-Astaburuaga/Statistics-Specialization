@@ -1,14 +1,19 @@
-# MAT468 Stochastic Simulation (USM, 2023-2)
+# Stochastic Simulation (MAT468, USM, 2023-2)
 
 Professor: Francisco Cuevas. Weekly computer labs (my solutions) and course notes. The course project is in
 [GARCH-Models](https://github.com/Diego-Astaburuaga/GARCH-Models).
 
-| Lab | Topic | Files |
+**Topics covered in the course:** pseudo-random number generation; inverse transform and transformation methods;
+acceptance-rejection, with envelopes; simulation of multivariate distributions through stochastic representations;
+Markov chains (invariant and limit distributions, reversibility); Markov chain Monte Carlo (Metropolis-Hastings,
+MALA); Monte Carlo experiments.
+
+| # | Work | Content |
 |---|---|---|
-| [lab-1](labs/lab-1) | Simulating uniform variables and checking them experimentally | notebook, R script |
-| [lab-2](labs/lab-2) | Inverse transform and acceptance-rejection: Laplace, normal from Laplace, multivariate normal and t through stochastic representations | notebook, R / Rmd |
-| [lab-3](labs/lab-3) | Acceptance-rejection with envelopes for a point density on the unit square | notebook, Rmd |
-| [lab-4](labs/lab-4) | Markov chains: AR(1) as a chain, invariant and limit distributions, reversibility, a finite transition matrix | notebook |
+| 01 | [Uniform random numbers](01-uniform-random-numbers) | Simulate uniform variables and check them experimentally. Notebook, R script |
+| 02 | [Acceptance-rejection and multivariate t](02-acceptance-rejection-multivariate-t) | Laplace by inverse transform, normal from Laplace by acceptance-rejection, multivariate normal and t through stochastic representations. Notebook, R / Rmd |
+| 03 | [Acceptance-rejection with envelopes](03-acceptance-rejection-envelopes) | Simulate a point density on the unit square, then speed it up with envelopes. Notebook, Rmd |
+| 04 | [Markov chains](04-markov-chains) | AR(1) as a Markov chain: invariant and limit distributions, reversibility; a finite transition matrix. Notebook |
 
 Labs 5–6 (Metropolis-Hastings, MALA) are not included: only their statements had been saved.
 
@@ -18,6 +23,8 @@ Labs 5–6 (Metropolis-Hastings, MALA) are not included: only their statements h
 
 ## Versión en español
 
-Talleres de MAT468 Simulación Estocástica (profesor Francisco Cuevas): generación de variables uniformes,
-transformada inversa y aceptación-rechazo, cadenas de Markov; más apuntes en R Markdown. El proyecto del ramo está
-en [GARCH-Models](https://github.com/Diego-Astaburuaga/GARCH-Models).
+**Simulación Estocástica (MAT468)**, profesor Francisco Cuevas. Temas del ramo: generación de números aleatorios,
+transformada inversa, aceptación-rechazo, distribuciones multivariadas, cadenas de Markov y MCMC.
+
+- 01–04: talleres (uniformes, aceptación-rechazo y t multivariada, envolturas, cadenas de Markov).
+- `notes/`: apuntes. El proyecto del ramo está en [GARCH-Models](https://github.com/Diego-Astaburuaga/GARCH-Models).

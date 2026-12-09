@@ -1,8 +1,8 @@
-# GARCH Models
+# 05 · GARCH models (course project)
 
-Study of GARCH volatility models: definitions and properties, a Monte Carlo simulation study of their behaviour, and an
-applied time-series presentation with S&P 500 returns. Course project for MAT468 Stochastic Simulation and a time-series
-presentation, Universidad Técnica Federico Santa María (USM), 2023.
+Course project of MAT468 Stochastic Simulation (USM, 2023-2). Study of GARCH volatility models: definitions and
+properties, a Monte Carlo simulation study of their behaviour, and an applied presentation with S&P 500 returns.
+Previously its own repository (`GARCH-Models`); merged here with its full history.
 
 **Authors:** Diego Astaburuaga and David Rivas.
 
@@ -19,6 +19,7 @@ The notebooks are written in Spanish.
 ## How to run
 
 ```
+cd stochastic-simulation/05-garch-models-project
 pip install -r requirements.txt
 jupyter notebook
 ```
@@ -40,11 +41,11 @@ Academic work with an outreach purpose. Third-party papers and books are cited a
 
 ## Versión en español
 
-### Modelos GARCH
+### 05 · Modelos GARCH (proyecto del ramo)
 
-Estudio de los modelos de volatilidad GARCH: definiciones y propiedades, un estudio de simulación Monte Carlo de su
-comportamiento y una presentación aplicada de series de tiempo con retornos del S&P 500. Proyecto del curso MAT468
-Simulación Estocástica y presentación de Series de Tiempo, Universidad Técnica Federico Santa María (USM), 2023.
+Proyecto del ramo MAT468 Simulación Estocástica (USM, 2023-2). Estudio de los modelos de volatilidad GARCH:
+definiciones y propiedades, un estudio de simulación Monte Carlo de su comportamiento y una presentación aplicada con
+retornos del S&P 500.
 
 **Autores:** Diego Astaburuaga y David Rivas.
 

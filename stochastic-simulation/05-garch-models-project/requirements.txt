@@ -1,0 +1,8 @@
+arch
+numpy
+pandas
+scipy
+statsmodels
+matplotlib
+seaborn
+notebook

@@ -1,0 +1,133 @@
+---
+title: "Pregunta 2, Tarea 2, Series de tiempo"
+author: "Diego Astaburuaga"
+date: "2023-11-09"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Pregunta 2
+
+Simula un proceso $\mathrm{MA}(2)$ con $\theta_1=1$, $\theta_2=-0.6$, y $\mu=100$. Simule 36 valores, pero deje fuera los últimos 4 valores fuera para luego comparar las predicciones.
+
+a. Con los primeros 32 valores estime los parámetros vía máxima verosimilitud.
+
+b. Con el modelo ajustado prediga los últimos 4 valores. Grafique la serie junto con las 4 predicciones. Agregue una línea horizontal con la media estimada.
+
+c. Compare los valores predichos con los valores verdaderos. Comente sus resultados.
+
+d. Grafique las predicciones con una banda de confianza de 95%. ¿Los valores verdaderos están dentro de esta banda?
+
+# Respuestas
+
+## a. Estimación de parámetros vía MLE
+
+Indagando se encuentra el metodo \texttt{Arima} el cual estima los parámetros de un modelo \texttt{ARIMA} para ordenes dados y sin asumir $\mu=0$, por lo que sirve para estimar la media.
+
+```{r}
+# Código para generar datos y estimar parámetros MLE
+set.seed(26092016)
+data <- arima.sim(model = list(ma = c(-1, 0.6)), n = 36) + 100 # la función requiere poner los parámetros ma con signos cambiados
+
+# Configuración del gráfico
+ts.plot(data, col = "black", lty = 1, lwd = 2, main = "Serie Temporal",
+        xlab = "Índice", ylab = "Valor", gpars = list(cex.lab = 1.2, cex.axis = 1.2))
+
+# Agregar nombres a las columnas y leyenda
+legend("topright", legend = c("Serie de tiempo"), col = "black", lty = 1, cex = 1.2)
+
+library(forecast)
+
+# Estimar parámetros MLE con los primeros 32 valores
+model <- Arima(data[1:32], order = c(0, 0, 2))
+theta_hat <- coef(model)[c('ma1', 'ma2')]
+mu_hat <- coef(model)[3]
+
+# Mostrar resultados
+summary(model)
+```
+
+con lo que se obtiene un modelo entrenado con los primeros 32 datos.
+
+## b. Predicción y gráfico con las estimaciones
+```{r}
+# Predicción de los últimos 4 valores
+predictions <- forecast(model, h=4)
+predicted_values <- as.numeric(predictions$mean)
+
+# Gráfico con las predicciones y línea horizontal de la media estimada
+plot(28:36, data[28:36],
+     main = "Últimos 4 Términos de la Serie y Predicciones",
+     xlab = "Indice", ylab = "Valor", cex.lab = 1.2, cex.axis = 1.2, ylim = c(97, 102))
+lines(28:36, data[28:36], col = "black", lty = 1, lwd = 2)
+
+lines(33:36, predicted_values, col = "green", lty = 1, lwd = 2)
+points(33:36, predicted_values, col = "green")
+
+# Agregar línea horizontal para la media estimada
+abline(h = mu_hat, col = "blue", lty = 2, lwd = 1)
+
+# Agregar nombres a las columnas y leyenda
+legend("topleft", legend = c("Serie de tiempo", "Predicciones", "Media Estimada"), 
+       col = c("black", "green", "blue"), lty = c(1, 1, 2), lwd = 1, cex = 1.0)
+
+```
+
+## c. Comparación con valores verdaderos
+
+Realizando la resta entre el valor predicho y el valor real se obtiene el siguiente gráfico descriptivo:
+```{r}
+# Comparación de valores predichos con valores verdaderos
+comparison_df <- data.frame(Indice = 33:36, 
+                            Valor_Real = data[33:36], 
+                            Valor_Predicho = predicted_values,
+                            Diferencia = predicted_values - data[33:36])
+
+# Graficar la diferencia entre valor predicho y valor real
+barplot(comparison_df$Diferencia, 
+        names.arg = comparison_df$Indice, 
+        col = ifelse(comparison_df$Diferencia >= 0, "green", "red"),
+        main = "Diferencia entre Valor Predicho y Valor Real",
+        xlab = "Indice",
+        ylab = "Diferencia",
+        cex.names = 1.2,
+        beside = TRUE)
+legend("topright", legend = c("Diferencia >= 0", "Diferencia < 0"), fill = c("green", "red"), cex = 1.2)
+```
+
+se recalca que para valores más lejanos (en especifico el último), el error es mayor. Es importante notar que las últimas dos predicciones corresponden justamente con el promedio de la serie de tiempo debido a la naturaleza el modelo $\mathrm{MA}(2)$, en efecto:
+```{r}
+print(comparison_df$Valor_Predicho[3:4])
+print(mu_hat)
+```
+
+## d. Banda de confianza del 95%
+```{r}
+# Gráfico con las predicciones y línea horizontal de la media estimada
+plot(28:36, data[28:36],
+     main = "Últimos 4 Términos de la Serie y Predicciones",
+     xlab = "Indice", ylab = "Valor", cex.lab = 1.2, cex.axis = 1.2, ylim = c(95, 105))
+lines(28:36, data[28:36], col = "black", lty = 1, lwd = 2)
+
+# Obtener intervalos de confianza del 95%
+lower_bound <- as.numeric(predictions$lower[, "95%"])
+upper_bound <- as.numeric(predictions$upper[, "95%"])
+
+# Gráfico con la banda de confianza del 95%
+lines(33:36, lower_bound, col = "blue", lty = 1, lwd = 2)
+lines(33:36, upper_bound, col = "blue", lty = 1, lwd = 2)
+
+# Añadir valores predichos y línea horizontal de la media estimada
+lines(33:36, predicted_values, col = "green", lty = 1, lwd = 2)
+points(33:36, predicted_values, col = "green", pch = 1)
+abline(h = mu_hat, col = "red", lty = 2, lwd = 1)
+
+# Agregar leyenda
+legend("bottomleft", legend = c("Últimos 4 Términos", "Predicciones", "Media Estimada", "Banda de Confianza"),
+       col = c("black", "green", "red", "blue"), lty = c(1, 1, 2, 1), lwd = 2, cex = 1)
+```

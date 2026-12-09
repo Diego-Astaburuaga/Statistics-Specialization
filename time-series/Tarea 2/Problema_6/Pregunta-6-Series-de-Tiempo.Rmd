@@ -1,0 +1,186 @@
+---
+title: "Tarea 2 Series de tiempo, pregunta 6"
+author: "Diego Astaburuaga"
+date: "2023-11-09"
+output:
+  html_document:
+    df_print: paged
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Pregunta 6
+
+Considere los datos de contaminación del aire (archivo Datos_aire.txt disponible en AULA). Trabaje con la segunda columna, la cual corresponde a las concentraciones de PM10 durante el año 2004, registrados en una estación de monitoreo en la comuna de La Florida. Recuerde que las observaciones son cada 1 hora. Solamente considere los meses de Junio, Julio y Agosto. Haga un análisis completo empleando modelos ARIMA estacionales. Su reporte debería incluir:
+
+$\dagger$ Gráficos y análisis descriptivos de los datos.
+
+$\dagger$ Comparar el ajuste de varios modelos. Reportar las estimaciones de los parámetros.
+
+$\dagger$ Diseñe un estudio de validación cruzada para comparar los modelos en términos de su capacidad predictiva. Reporte y comente los resultados.
+
+## Desarrollo
+
+Importamos los datos a trabajar desde un preprocesamiento en Python:
+
+```{r Importe de datos}
+# Cargar bibliotecas necesarias
+library(forecast)
+library(TSA)
+
+# Leer la Serie de tiempo desde el archivo CSV en R
+ss <- read.csv("~/OneDrive/University/VIII Semestre/Series de tiempo I/Tareas-Series-de-Tiempo/Tarea 2/Problema_6/serie_tiempo.csv")
+
+# Convertir la columna de fechas a tipo datetime
+ss$X <- as.POSIXct(ss$X, format="%Y-%m-%d %H:%M:%S")
+
+# Transformar el dataframe en una serie de tiempo
+serie_tiempo <- ts(ss$Serie.de.Tiempo, start = start(ss$X), frequency = 24)
+
+# Contar la cantidad de datos en la serie de tiempo
+cantidad_datos <- length(serie_tiempo)
+
+# Imprimir la cantidad de datos
+print(paste("Cantidad de datos en la serie de tiempo:", cantidad_datos))
+```
+
+### Análisis exploratorio
+
+Veamos la serie de tiempo y algunos gráficos asociados de interés
+
+```{r Gráficos ACF y PACF serie original}
+# Graficar la serie de tiempo con información de fechas
+par(mfrow=c(1,1))
+plot(serie_tiempo, main="Serie de Tiempo (Junio 2004 - Agosto 2004)", xlab="Fecha", ylab="Valor", col="blue")
+
+# Graficar la ACF y PACF
+par(mfrow=c(2,1))
+acf(serie_tiempo, main="Autocorrelation Function (ACF)")
+pacf(serie_tiempo, main="Partial Autocorrelation Function (PACF)")
+```
+
+Estudiemos la descomposición de la serie de tiempo en sus partes estacional, tendencia y residuos
+
+```{r Comando decompose}
+# Descomposición de la serie de tiempo
+descomposicion <- decompose(serie_tiempo)
+plot(descomposicion)
+
+# Eliminamos los valores NaN de los residuos
+residuos <- descomposicion$random[!is.na(descomposicion$random)]
+
+# Graficar la ACF y PACF de los residuos
+par(mfrow=c(2,1))
+acf(residuos, main="ACF de Residuos")
+pacf(residuos, main="PACF de Residuos")
+```
+
+Estudiemos la normalidad de los residuos y correlación lineal entre X_t y X_t-i para i=1,2,3,4
+
+```{r lag.plot residuos}
+# Graficar Q-Q plot de los residuos
+par(mfrow=c(1,1))
+qqnorm(residuos)
+qqline(residuos, col = 2)
+
+# Graficar Xt vs Xt-i para los residuos con i=1,2,3,4
+lag.plot(residuos, lags=4, main="Xt vs Xt-4 para Residuos", col="blue")
+```
+
+Estudiemos la ACF y la PACF de la serie original en conjunto con la serie diferenciada para eliminar tendencia y la serie diferenciada estacional $s=4$ para incluir la estacionalidad.
+
+```{r PACF y ACF de las distintas series}
+# Gráficos para la serie original
+par(mfrow=c(1,3))
+plot(serie_tiempo, main="Serie de Tiempo (Junio 2004 - Agosto 2004)", xlab="Fecha", ylab="Valor", col="blue")
+acf(serie_tiempo, main="Autocorrelation Function (ACF)")
+pacf(serie_tiempo, main="Partial Autocorrelation Function (PACF)")
+
+# Gráficos para la primera diferencia
+par(mfrow=c(1,3))
+plot(diff(serie_tiempo), type="o", main="Primera Diferencia")
+abline(h=2*sqrt(var(diff(serie_tiempo))), col="red", lty=2)
+abline(h=-2*sqrt(var(diff(serie_tiempo))), col="red", lty=2)
+acf(diff(serie_tiempo), lag.max=48, main="ACF de Primera Diferencia")
+pacf(diff(serie_tiempo), lag.max=48, main="PACF de Primera Diferencia")
+
+# Gráficos para la diferencia estacional
+par(mfrow=c(1,3))
+plot(diff(serie_tiempo, 24), type="o", main="Diferencia Estacional (s=24)")
+acf(diff(serie_tiempo, 24), lag.max=48, main="ACF de Diferencia Estacional (s=24)")
+pacf(diff(serie_tiempo, 24), lag.max=48, main="PACF de Diferencia Estacional (s=24)")
+
+# Gráficos para dos diferencias estacionales
+par(mfrow=c(1,3))
+plot(diff(diff(serie_tiempo, 24),24), type="o", main="Diferencia Estacional (s=24)")
+acf(diff(diff(serie_tiempo, 24),24), lag.max=48, main="ACF de Diferencia Estacional (s=24)")
+pacf(diff(diff(serie_tiempo, 24),24), lag.max=48, main="PACF de Diferencia Estacional (s=24)")
+
+
+```
+
+### Ajuste auto.arima
+
+Ajustemos un modelo para los residuos y un modelo para la serie original. Viendo los datos anterior se podría esperar para los residuos una parte $MA(2)$ debido a la PACF y una parte $AR(3)$ o $AR(4)$ debido a la forma aparentemente lineal de los gráficos anteriores.
+
+Se espera que el modelo ARIMA que se ajuste para la serie original pueda detectar la estacionalidad del modelo (24).
+
+```{r auto.arima residuos y serie original}
+# Ajustar modelo ARIMA para los residuos
+fit_residuos <- auto.arima(residuos) #ARIMA(4,0,2)
+summary(fit_residuos)
+
+# Realiza predicciones para los residuos
+residuos.forecast <- forecast(fit_residuos, h=24)
+summary(residuos.forecast)
+
+# Gráfica con la predicción de los residuos
+plot(residuos.forecast, main="Predicción de Residuos")
+
+# Ajustar modelo ARIMA para la serie original
+fit_serie <- auto.arima(serie_tiempo)
+summary(fit_serie)
+
+# Realiza predicciones para la serie original
+serie.forecast <- forecast(fit_serie, h=24)
+summary(serie.forecast)
+
+# Gráfica con la predicción para la serie original (últimos 100 valores)
+plot(serie.forecast, main="Predicción de Serie Original")
+```
+
+### Comparación de ajustes de varios modelos
+
+Para comparar varios modelos, puedes ajustar diferentes configuraciones de modelos ARIMA y comparar sus criterios de información, como el AIC (Criterio de Información de Akaike) o el BIC (Criterio de Información Bayesiano). En este ejemplo, ajustaré modelos ARIMA con diferentes configuraciones y compararé el AIC. Puedes hacer ajustes según tus necesidades.
+
+Consideramos modelos con $\operatorname{MA}(2)$ debido a la información de la PACF y con parte estacional $\operatorname{s}=12$
+
+```{r Comparación modelos manual}
+# Crear una lista para almacenar los modelos y sus AIC
+modelos <- list()
+
+# Ajustar modelo ARIMA(1,0,1)(1,0,1)_24
+modelo1 <- arima(serie_tiempo, order=c(4,0,2), seasonal=list(order=c(1,0,1), period=24))
+modelos[["ARIMA(4,0,2)(1,0,1)_24"]] <- modelo1
+
+# Ajustar modelo ARIMA(2,0,2)(2,0,2)_24
+modelo2 <- arima(serie_tiempo, order=c(4,0,2), seasonal=list(order=c(2,0,2), period=24))
+modelos[["ARIMA(4,0,2)(2,0,2)_24"]] <- modelo2
+
+# Ajustar modelo ARIMA(4,0,2)(1,1,1)_24
+modelo3 <- arima(serie_tiempo, order=c(4,0,2), seasonal=list(order=c(1,1,1), period=24))
+modelos[["ARIMA(4,0,2)(1,1,1)_24"]] <- modelo3
+
+# Ajustar modelo ARIMA(4,0,2)(2,1,2)_24
+modelo4 <- arima(serie_tiempo, order=c(4,0,2), seasonal=list(order=c(2,1,2), period=24))
+modelos[["ARIMA(4,0,2)(2,1,2)_24"]] <- modelo4
+
+# Comparar AIC
+aic_valores <- sapply(modelos, AIC)
+print(aic_valores)
+```
+
+

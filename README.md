@@ -1,7 +1,7 @@
 # Statistics Specialization
 
 Coursework from the statistics track of my Mathematical Civil Engineering degree at Universidad Técnica Federico
-Santa María (USM), Chile. Each folder is one course: its README lists the topics covered, and the works inside are
+Santa María (UTFSM), Chile. Each folder is one course: its README lists the topics covered, and the works inside are
 numbered in course order (`01-…`, `02-…`). The reports and code comments are in Spanish.
 
 | Folder | Course | Term | Topics | Tools |
@@ -18,7 +18,7 @@ the questions in my own words. This repository joins three earlier repositories 
 ## Versión en español
 
 Trabajos de la línea de estadística de Ingeniería Civil Matemática en la Universidad Técnica Federico Santa María
-(USM). Cada carpeta contiene mis informes, código y figuras de un ramo:
+(UTFSM). Cada carpeta contiene mis informes, código y figuras de un ramo:
 
 - `time-series/`: MAT267 Series de Tiempo (2023-2).
 - `spatio-temporal-models/`: MAT467 Modelos Espacio-Temporales (2024-1).

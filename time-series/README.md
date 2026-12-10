@@ -1,4 +1,4 @@
-# Time Series (MAT267, USM, 2023-2)
+# Time Series (MAT267, UTFSM, 2023-2)
 
 Professor: Alfredo Alegría. Individual homework.
 

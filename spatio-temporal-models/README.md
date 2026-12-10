@@ -1,4 +1,4 @@
-# Spatio-Temporal Models (MAT467, USM, 2024-1)
+# Spatio-Temporal Models (MAT467, UTFSM, 2024-1)
 
 Professor: Francisco Cuevas. Individual homework. Data: the `anomalies` dataset of the
 [GeoModels](https://cran.r-project.org/package=GeoModels) R package (annual precipitation anomalies, USA),

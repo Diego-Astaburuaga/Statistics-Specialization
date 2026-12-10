@@ -1,6 +1,6 @@
 # 05 · GARCH models (course project)
 
-Course project of MAT468 Stochastic Simulation (USM, 2023-2). Study of GARCH volatility models: definitions and
+Course project of MAT468 Stochastic Simulation (UTFSM, 2023-2). Study of GARCH volatility models: definitions and
 properties, a Monte Carlo simulation study of their behaviour, and an applied presentation with S&P 500 returns.
 Previously its own repository (`GARCH-Models`); merged here with its full history.
 
@@ -43,7 +43,7 @@ Academic work with an outreach purpose. Third-party papers and books are cited a
 
 ### 05 · Modelos GARCH (proyecto del ramo)
 
-Proyecto del ramo MAT468 Simulación Estocástica (USM, 2023-2). Estudio de los modelos de volatilidad GARCH:
+Proyecto del ramo MAT468 Simulación Estocástica (UTFSM, 2023-2). Estudio de los modelos de volatilidad GARCH:
 definiciones y propiedades, un estudio de simulación Monte Carlo de su comportamiento y una presentación aplicada con
 retornos del S&P 500.
 

@@ -1,4 +1,4 @@
-# Stochastic Simulation (MAT468, USM, 2023-2)
+# Stochastic Simulation (MAT468, UTFSM, 2023-2)
 
 Professor: Francisco Cuevas. Weekly computer labs (my solutions), the course project and course notes.
 
